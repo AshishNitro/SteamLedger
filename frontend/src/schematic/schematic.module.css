@@ -1,0 +1,92 @@
+.schematic {
+  display: block;
+  width: 100%;
+  min-width: 380px;
+  max-width: 600px;
+  height: auto;
+  font: 400 16px var(--table);
+}
+
+/* Fits a phone without cutting off the labels. The larger font keeps them readable at this scale. */
+@media (max-width: 720px) {
+  .schematic {
+    min-width: 0;
+    font-size: 18px;
+  }
+}
+
+.schematic text {
+  fill: var(--ink);
+}
+
+.schematic .note {
+  fill: var(--ink-2);
+  font-size: 15px;
+}
+
+.schematic g[data-lit] text {
+  font-weight: 600;
+}
+
+.pipes path {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2;
+}
+
+.pipes path[data-lit] {
+  stroke: var(--action);
+  stroke-width: 4.5;
+}
+
+.pipes path[data-level] {
+  stroke: var(--level);
+  stroke-width: 4;
+}
+
+.vessels > * {
+  fill: var(--sheet);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.vessels > [data-lit] {
+  stroke: var(--action);
+  stroke-width: 4;
+}
+
+.trays {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.heads path {
+  fill: var(--ink-2);
+}
+
+.heads path[data-level] {
+  fill: var(--level);
+}
+
+.schematic [data-level="investigate"] {
+  --level: var(--investigate);
+}
+
+.schematic [data-level="watch"] {
+  --level: var(--watch);
+}
+
+.set {
+  fill: var(--action);
+}
+
+.optional {
+  fill: var(--sheet);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.missing {
+  fill: var(--caution);
+}

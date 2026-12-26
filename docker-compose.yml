@@ -1,0 +1,96 @@
+# Start:  docker compose up --build
+# Open:   http://localhost:8090
+#
+# Ports bind to this computer only. Data lives in Docker volumes, because the project folder syncs to OneDrive.
+
+name: columnwise
+
+x-backend: &backend
+  build:
+    context: ./backend
+  image: columnwise-backend
+  environment:
+    DATABASE_URL: postgresql+psycopg://columnwise:${POSTGRES_PASSWORD:-local-only-password}@db:5432/columnwise
+    DATA_DIR: /data
+    DEMO_MODE: ${DEMO_MODE:-true}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8090,http://127.0.0.1:8090}
+  volumes:
+    - files:/data
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: columnwise
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-password}
+      POSTGRES_DB: columnwise
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      # On first start PostgreSQL runs a temporary server on a socket only. Checking TCP waits for the real one.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "columnwise", "-d", "columnwise"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    mem_limit: 640m
+    restart: unless-stopped
+
+  # Creates the tables and the demo data, then exits. It is safe to repeat.
+  migrate:
+    <<: *backend
+    command: ["python", "-m", "app.cli", "setup"]
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 1g
+    restart: "no"
+
+  api:
+    <<: *backend
+    command:
+      ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers",
+       "--forwarded-allow-ips", "*", "--no-access-log", "--no-server-header"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    mem_limit: 640m
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.cli", "worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # A running job gets this long to finish on "docker compose stop".
+    stop_grace_period: 60s
+    mem_limit: 2g  # a file at the size limit needs more than 1 GB
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+    image: columnwise-web
+    ports:
+      - "127.0.0.1:8090:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: unless-stopped
+
+volumes:
+  db:
+  files:

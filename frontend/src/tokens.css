@@ -1,0 +1,33 @@
+:root {
+  --page: #e9edef;
+  --panel: #f7f9fa;
+  --sheet: #ffffff;
+  --line: #d3dade;
+  --line-strong: #93a4ab;
+
+  --ink: #10323a;
+  --ink-2: #3f5a62;
+  --ink-3: #5a7078;
+
+  --action: #0b5966;
+  --action-hover: #084853;
+  --action-wash: #dfeaec;
+
+  /* Steam at the level "investigate". Nothing else in the app uses this colour. */
+  --investigate: #c1121f;
+  /* Steam at the level "watch". */
+  --watch: #2f72b0;
+  --range: #c6d1d6;
+
+  /* Something needs attention: a failed file, an error, a missing tag. */
+  --caution: #7d4a00;
+  --caution-line: #c08a3e;
+  --caution-wash: #fbf3e6;
+
+  --text: "Barlow", system-ui, sans-serif;
+  --table: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+
+  --radius: 3px;
+  --gap: 16px;
+  --gap-large: 28px;
+}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ column.name }}: steam deviation {{ local(deviation.start) }}</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; color: #17242b; max-width: 920px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 32px 0 8px; break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid #d5dde0; vertical-align: top; }
+  td.number, th.number { text-align: right; }
+  .note { border-left: 3px solid #17242b; padding: 6px 12px; margin: 16px 0; background: #f1f4f5; }
+  .note p { margin: 0; }
+  .hash { font: 12px ui-monospace, monospace; word-break: break-all; }
+  .comment { white-space: pre-wrap; }
+  svg { width: 100%; height: auto; margin-top: 12px; }
+  svg text { font-size: 11px; fill: #51646d; }
+  svg text.title { font-size: 13px; fill: #17242b; }
+  svg path { fill: none; stroke: #17242b; stroke-width: 1.2; }
+  svg.steam_flow path { stroke: #b3261e; }
+  svg line { stroke: #17242b; opacity: .12; }
+  svg circle { fill: #17242b; }
+  svg .range { fill: #9db4bf; opacity: .6; }
+  svg .case { fill: #fbeceb; }
+</style>
+</head>
+<body>
+<h1>{{ column.name }}: {{ heading }}</h1>
+<p>{{ column.site.name }}, {{ column.product }}. {{ local(deviation.start) }} to {{ local(deviation.end) }}.
+All times are {{ column.timezone }}.</p>
+
+<div class="note">
+{% for limit in run.summary.limits %}
+  <p>{{ limit }}</p>
+{% endfor %}
+</div>
+
+<h2>Result</h2>
+<table>
+  <tr><th>Level</th><td>{{ level }}. {{ deviation.level_reason }}</td></tr>
+  <tr><th>Specific steam consumption</th><td>{{ "%.3f"|format(deviation.specific_steam) }} t steam per t {{ deviation.basis }}</td></tr>
+  <tr><th>Expected range</th><td>{{ "%.3f"|format(deviation.expected_low) }} to {{ "%.3f"|format(deviation.expected_high) }}, middle {{ "%.3f"|format(deviation.expected) }}</td></tr>
+  <tr><th>Difference from the expected value</th><td>{{ "%+.1f"|format(deviation.excess_pct) }} %</td></tr>
+  <tr><th>Possible steam loss</th><td>{{ "%.1f"|format(deviation.excess_steam_t) }} t ({{ "%.1f"|format(deviation.excess_steam_low_t) }} to {{ "%.1f"|format(deviation.excess_steam_high_t) }} t)</td></tr>
+{% if deviation.estimated_value is not none %}
+  <tr><th>Estimated value</th><td>{{ "{:,.0f}".format(deviation.estimated_value) }} {{ currency }}, at {{ steam_cost }} {{ currency }} per t of steam. This is an estimate, not a confirmed saving.</td></tr>
+{% endif %}
+  <tr><th>Distillate purity</th><td>{{ "%.4g"|format(deviation.purity) }} wt%, limit {{ "%.4g"|format(deviation.purity_limit) }} wt%. Newest sample: {{ local(deviation.purity_sampled_at) }}</td></tr>
+  <tr><th>Off-spec share</th><td>{{ "%.0f"|format(100 * deviation.off_spec_share) }} % of the product</td></tr>
+  <tr><th>Duration</th><td>{{ "%.0f"|format(deviation.hours) }} h in {{ deviation.period_count }} stable periods, grade {{ deviation.grade }}</td></tr>
+  <tr><th>Comparable periods</th><td>{{ comparables|length }}, all earlier than the deviation</td></tr>
+</table>
+
+<h2>What to check next</h2>
+<p>These are suggestions, not a diagnosis.</p>
+<ul>
+{% for check in deviation.checks %}
+  <li>{{ check }}</li>
+{% endfor %}
+</ul>
+
+<h2>Conclusion</h2>
+{% if review %}
+<p><strong>{{ conclusions[review.conclusion] }}</strong>, {{ review.reviewed_by.name }}, {{ local(review.reviewed_at) }}{% if review.carried_over %} (from the same case in an earlier analysis){% endif %}</p>
+<p class="comment">{{ review.comment or "No comment." }}</p>
+{% else %}
+<p>No engineer has recorded a conclusion.</p>
+{% endif %}
+
+<h2>Trends</h2>
+<p>The marked section is the deviation. The grey band is the expected range. Day labels mark midnight, plant time.</p>
+{% for chart in charts %}
+{{ chart }}
+{% endfor %}
+
+{% macro signal_table(signals) %}
+<table>
+  <tr><th>Measurement</th><th class="number">Deviation</th><th class="number">Comparable periods</th><th>Finding</th></tr>
+{% for signal in signals %}
+  <tr>
+    <td>{{ signal.label }}{% if signal.unit %} ({{ signal.unit }}){% endif %}</td>
+    <td class="number">{{ "%.4g"|format(signal.actual) }}</td>
+    <td class="number">{{ "%.4g"|format(signal.comparable_median) }} ({{ "%.4g"|format(signal.comparable_low) }} to {{ "%.4g"|format(signal.comparable_high) }})</td>
+    <td>{{ signal.text }}</td>
+  </tr>
+{% endfor %}
+</table>
+{% endmacro %}
+<h2>Operating conditions used for the comparison</h2>
+{{ signal_table(deviation.conditions) }}
+
+<h2>Associated differences</h2>
+<p>These measurements were not used to select comparable periods. A difference does not show the cause.</p>
+{{ signal_table(deviation.signals) }}
+
+<h2>Comparable periods</h2>
+<table>
+  <tr><th>Start</th><th>End</th><th class="number">Steam per t {{ deviation.basis }}</th><th class="number">Feed (t/h)</th><th class="number">Pressure (bar)</th></tr>
+{% for period in comparables %}
+  <tr>
+    <td>{{ local(period.start) }}</td><td>{{ local(period.end) }}</td>
+    <td class="number">{{ "%.3f"|format(period.steam_flow / period.feed_flow if deviation.basis == "feed" else period.specific_steam) }}</td>
+    <td class="number">{{ "%.2f"|format(period.feed_flow) }}</td>
+    <td class="number">{{ "%.3f"|format(period.column_pressure) }}</td>
+  </tr>
+{% endfor %}
+</table>
+
+<h2>Excluded data within {{ pad_hours }} h</h2>
+{% if exclusions %}
+<table>
+  <tr><th>Start</th><th>End</th><th>Reason</th></tr>
+{% for exclusion in exclusions %}
+  <tr><td>{{ local(exclusion.start) }}</td><td>{{ local(exclusion.end) }}</td><td>{{ exclusion.label }}</td></tr>
+{% endfor %}
+</table>
+{% else %}
+<p>None.</p>
+{% endif %}
+
+<h2>Method</h2>
+<table>
+  <tr><th>Analysis</th><td>{{ local(run.created_at) }}, started by {{ run.created_by.name }}, {{ app_name }} engine {{ run.engine_version }}</td></tr>
+  <tr><th>Rules</th><td>Version {{ run.rule_set.version }}, {{ "approved by an engineer" if run.rules_approved else "not approved by an engineer" }}</td></tr>
+  <tr><th>Tag mapping</th><td>Version {{ run.mapping.version }}</td></tr>
+</table>
+<table>
+  <tr><th>Rule</th><th class="number">Value</th></tr>
+{% for field, value in rules %}
+  <tr><td>{{ field.label }}</td><td class="number">{{ "%g"|format(value) }} {{ field.unit }}</td></tr>
+{% endfor %}
+</table>
+
+<h2>Data</h2>
+<table>
+  <tr><th>Measurement</th><th>Tag</th><th>Unit in the file</th></tr>
+{% for label, tag, unit in tags %}
+  <tr><td>{{ label }}</td><td>{{ tag }}</td><td>{{ unit }}</td></tr>
+{% endfor %}
+</table>
+<table>
+  <tr><th>File</th><th>SHA-256</th></tr>
+{% for file in files %}
+  <tr><td>{{ file.name }}{% if file.deleted %} (deleted later){% endif %}</td><td class="hash">{{ file.sha256 }}</td></tr>
+{% endfor %}
+</table>
+<p>Report created {{ local(created_at) }}. Advisory only. Any operating change follows the site's own procedures.</p>
+</body>
+</html>

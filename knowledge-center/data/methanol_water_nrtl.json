@@ -1,0 +1,10 @@
+{
+  "source": "ChemSep parameters in CalebBell/thermo, thermo/Interaction Parameters/ChemSep/nrtl.json",
+  "licence": "MIT, Copyright (C) 2016-2020 Caleb Bell",
+  "component_1": "methanol, CAS 67-56-1",
+  "component_2": "water, CAS 7732-18-5",
+  "form": "tau_ij = b_ij / T, T in K",
+  "b12_K": -95.13209282738782,
+  "b21_K": 398.95345259688855,
+  "alpha": 0.2999
+}

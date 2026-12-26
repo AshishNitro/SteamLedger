@@ -1,0 +1,59 @@
+# Development: the source folders are mounted. The API and the web page reload after each change.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml restart worker     (after a backend change)
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm tests
+
+x-source: &source
+  build:
+    context: ./backend
+    target: dev
+  image: columnwise-backend-dev
+  volumes:
+    - ./backend:/srv
+    - files:/data
+
+services:
+  migrate:
+    <<: *source
+
+  api:
+    <<: *source
+    # Files on a Windows disk send no change signals into the container, so the server has to look for changes.
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+    command:
+      ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app",
+       "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log"]
+
+  worker:
+    <<: *source
+
+  web:
+    build:
+      context: ./frontend
+      target: build
+    image: columnwise-web-dev
+    command: ["npx", "vite", "--host", "0.0.0.0", "--port", "80"]
+    environment:
+      API_URL: http://api:8000
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - ./frontend/index.html:/app/index.html
+    mem_limit: 512m
+
+  tests:
+    <<: *source
+    profiles: ["tests"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://columnwise:${POSTGRES_PASSWORD:-local-only-password}@db:5432/columnwise_test
+    volumes:
+      - ./backend:/srv
+      - ./frontend/openapi.json:/frontend/openapi.json:ro
+    command: ["pytest"]
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 1g

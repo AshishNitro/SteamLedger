@@ -1,0 +1,276 @@
+.add {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--gap-large);
+}
+
+.kinds {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+
+.kinds legend {
+  padding: 0 0 8px;
+  font-weight: 500;
+}
+
+.kinds label {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+
+.kinds label:has(input:checked) {
+  border-left-color: var(--action);
+  background: var(--action-wash);
+}
+
+.kinds label:has(input:focus-visible) {
+  outline: 2px solid var(--action);
+}
+
+.kinds input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--action);
+}
+
+.kinds label > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.kinds label > span > span {
+  display: block;
+  color: var(--ink-2);
+}
+
+.kinds small {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.kinds small svg {
+  align-self: center;
+}
+
+.format {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.format > div {
+  max-width: 100%;
+}
+
+.format table {
+  width: auto;
+  background: var(--sheet);
+}
+
+.format th,
+.format tbody td,
+.format tbody tr:last-child td {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.drop {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  place-content: center;
+  min-height: 132px;
+  padding: 16px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  text-align: center;
+  cursor: pointer;
+}
+
+.drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.drop:has(input:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.drop[data-dragging="true"],
+.drop:hover {
+  border-color: var(--action);
+  background: var(--action-wash);
+}
+
+.drop span {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.corrected {
+  position: relative;
+}
+
+.corrected input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.corrected:has(input:focus-visible) {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.repeated {
+  display: flex;
+  gap: 8px;
+}
+
+.repeated span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.repeated svg {
+  margin-top: 3px;
+}
+
+.files > li {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.files > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.fileHead {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: start;
+}
+
+.fileStatus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 23px;
+}
+
+.fileActions {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.fileName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fileName small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.report {
+  display: grid;
+  gap: 6px;
+  margin-left: 116px;
+}
+
+.verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.verdict svg {
+  margin-top: 3px;
+}
+
+.notes {
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.report summary {
+  width: fit-content;
+  color: var(--action);
+  cursor: pointer;
+}
+
+.report dl small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.report dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0 24px;
+  margin: 8px 0;
+  font-family: var(--table);
+}
+
+.report dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.report dd {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 860px) {
+  .add {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fileHead {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .fileName {
+    grid-column: 1 / -1;
+  }
+
+  .fileStatus {
+    order: -2;
+  }
+
+  .fileActions {
+    order: -1;
+  }
+
+  .report {
+    margin-left: 0;
+  }
+}

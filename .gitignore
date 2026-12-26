@@ -16,3 +16,6 @@ __pycache__/
 node_modules/
 dist/
 *.tsbuildinfo
+
+# Copyrighted or unlicensed sources: local reading copies only
+/knowledge-center/downloads/

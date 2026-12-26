@@ -1,0 +1,190 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(400px, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.layout > :last-child {
+  position: sticky;
+  top: var(--gap);
+}
+
+.table {
+  min-width: 620px;
+}
+
+.tag strong,
+.tag span,
+.values span {
+  display: block;
+}
+
+.tag span,
+.values span {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.values span {
+  white-space: nowrap;
+}
+
+.meaning {
+  width: 36%;
+  min-width: 220px;
+}
+
+.unit {
+  width: 104px;
+}
+
+.suggestion,
+.warning {
+  display: flex;
+  gap: 2px 6px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.suggestion {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.warning {
+  color: var(--caution);
+}
+
+.warning svg {
+  margin-top: 1px;
+}
+
+.suggestion span {
+  color: var(--ink-2);
+}
+
+.suggestion button {
+  min-height: 28px;
+  padding: 2px 9px;
+  white-space: normal;
+  text-align: left;
+}
+
+/* Stays in view, because the table is longer than the screen. */
+.confirm {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 16px -20px -20px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+/* Keeps a row that gets the focus clear of the bar above. */
+.table select,
+.table button {
+  scroll-margin-block: 60px 200px;
+}
+
+.confirm > p {
+  flex: 1 1 170px;
+}
+
+.toCheck {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 8px;
+  color: var(--ink-2);
+  font: 400 14px/1.4 var(--table);
+}
+
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.missing {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.missing li {
+  display: flex;
+  gap: 8px;
+  padding: 5px 0;
+}
+
+.missing li svg {
+  margin-top: 3px;
+}
+
+.missing span {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.missing strong {
+  color: var(--ink);
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout > :last-child {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .confirm {
+    margin: 12px -12px -16px;
+    padding: 10px 12px 12px;
+  }
+
+  .table {
+    min-width: 0;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 8px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table td {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .tag,
+  .values {
+    grid-column: 1 / -1;
+  }
+}
